@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Еволюція коду: Людина проти LLM</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+.h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:800}
+.p{margin:0 0 14px;font-size:17px;line-height:1.6}
+.code{margin:0;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.55;overflow-x:auto;background:#fff;color:#14161A}
+.sec{padding:48px 0 0}
+.cell{padding:10px 12px;border-top:1px solid #CFCBBF;font-size:15px;line-height:1.4}
+</style>
+
+</head>
+<body>
+
+<div style="box-sizing:border-box;width:100%;background:#F6F4EE;color:#14161A;font-family:'Montserrat',Arial,sans-serif;padding-bottom:56px">
+
+<div style="background:#14161A;color:#F6F4EE;padding:56px 0 44px">
+<div class="wrap">
+<div style="font-size:13px;font-weight:600;letter-spacing:3px;color:#F2B58F;margin-bottom:12px">ІНФОРМАТИКА · АЛГОРИТМИ · ШІ</div>
+<h1 style="margin:0 0 16px;font-size:clamp(34px,6vw,56px);line-height:1.05;font-weight:800">Еволюція коду:<br>Людина <span style="color:#F2B58F">vs</span> <span style="color:#9DB8FF">LLM</span></h1>
+<p style="margin:0;max-width:680px;font-size:18px;line-height:1.55;color:#D8D5CC">Хто пише кращий код: учень чи штучний інтелект? Порівнюємо за трьома критеріями на двох класичних задачах: сортування та пошук у графі.</p>
+</div>
+</div>
+
+<div class="wrap">
+
+<div class="sec">
+<h2 class="h2">1. Що і як ми порівнюємо</h2>
+<p class="p">LLM (Large Language Model) — це модель, що генерує код на основі шаблонів, яких навчилася з величезної кількості прикладів. Це ChatGPT, Claude, GitHub Copilot. Ми порівнюємо код учня й код ШІ за трьома критеріями:</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<div style="flex:1 1 260px;background:#fff;border:2px solid #14161A;border-radius:12px;padding:16px"><div style="font-weight:800;font-size:18px;margin-bottom:6px">Складність</div><div style="font-size:15px;line-height:1.5">Як швидко росте час роботи, коли даних стає більше (O-нотація).</div></div>
+<div style="flex:1 1 260px;background:#fff;border:2px solid #14161A;border-radius:12px;padding:16px"><div style="font-weight:800;font-size:18px;margin-bottom:6px">Чистота</div><div style="font-size:15px;line-height:1.5">Чи легко прочитати код: імена, структура, коментарі, відсутність дублювання.</div></div>
+<div style="flex:1 1 260px;background:#fff;border:2px solid #14161A;border-radius:12px;padding:16px"><div style="font-weight:800;font-size:18px;margin-bottom:6px">Баги</div><div style="font-size:15px;line-height:1.5">Чи працює код завжди, зокрема на порожніх даних, дублікатах і циклах.</div></div>
+</div>
+</div>
+
+<div class="sec">
+<h2 class="h2">2. Коротко про O-нотацію</h2>
+<p class="p">O-нотація показує, як зростає кількість операцій разом із розміром входу n. Вона не вимірює секунди, а описує тенденцію. Ось приблизна кількість операцій для n = 1000:</p>
+<div style="overflow-x:auto;border:2px solid #14161A;border-radius:10px;background:#fff">
+<div style="display:grid;grid-template-columns:90px 1fr 120px;min-width:520px">
+<div class="cell" style="background:#14161A;color:#F6F4EE;font-weight:800;border-top:0">Клас</div><div class="cell" style="background:#14161A;color:#F6F4EE;font-weight:800;border-top:0">Приклад</div><div class="cell" style="background:#14161A;color:#F6F4EE;font-weight:800;border-top:0">n = 1000</div>
+<div class="cell" style="font-weight:800">O(1)</div><div class="cell">Доступ до елемента масиву за індексом</div><div class="cell">1</div>
+<div class="cell" style="font-weight:800">O(log n)</div><div class="cell">Бінарний пошук у відсортованому масиві</div><div class="cell">≈ 10</div>
+<div class="cell" style="font-weight:800">O(n)</div><div class="cell">Лінійний пошук</div><div class="cell">1 000</div>
+<div class="cell" style="font-weight:800">O(n log n)</div><div class="cell">Сортування злиттям</div><div class="cell">≈ 10 000</div>
+<div class="cell" style="font-weight:800">O(n²)</div><div class="cell">Бульбашкове сортування</div><div class="cell">≈ 1 000 000</div>
+</div>
+</div>
+<p class="p" style="margin-top:14px">Різниця між 10 000 і 1 000 000 операцій для тисячі елементів уже помітна. Для мільйона елементів різниця стає величезною.</p>
+</div>
+
+<div class="sec">
+<h2 class="h2">3. Задача 1: сортування масиву</h2>
+<p class="p">Типове рішення учня — бульбашкове сортування: воно просте й зрозуміле. ШІ частіше пропонує сортування злиттям або просто вбудований <code>sorted()</code>.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:1 1 380px;min-width:0;border:3px solid #C2410C;border-radius:12px;overflow:hidden">
+<div style="background:#C2410C;color:#fff;padding:8px 14px;font-weight:800;display:flex;justify-content:space-between"><span>Людина</span><span>O(n²)</span></div>
+<pre class="code">def sort(a):
+    for i in range(len(a)):
+        for j in range(len(a) - 1):
+            if a[j] &gt; a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+    return a</pre>
+</div>
+<div style="flex:1 1 380px;min-width:0;border:3px solid #1D4ED8;border-radius:12px;overflow:hidden">
+<div style="background:#1D4ED8;color:#fff;padding:8px 14px;font-weight:800;display:flex;justify-content:space-between"><span>LLM</span><span>O(n log n)</span></div>
+<pre class="code">def merge_sort(a):
+    if len(a) &lt;= 1:
+        return a
+    m = len(a) // 2
+    return merge(merge_sort(a[:m]), merge_sort(a[m:]))
+
+def merge(l, r):
+    out, i, j = [], 0, 0
+    while i &lt; len(l) and j &lt; len(r):
+        if l[i] &lt;= r[j]:
+            out.append(l[i]); i += 1
+        else:
+            out.append(r[j]); j += 1
+    return out + l[i:] + r[j:]</pre>
+</div>
+</div>
+<p class="p" style="margin-top:14px"><b>Що тут важливо.</b> Обидва варіанти правильно сортують. Різниця в ефективності: подвійний цикл дає n·n кроків, а злиття ділить масив навпіл (log n рівнів) і на кожному рівні робить n кроків. Код ШІ довший, але має чітку структуру: базовий випадок, поділ, злиття.</p>
+</div>
+
+<div class="sec">
+<h2 class="h2">4. Задача 2: пошук у графі (BFS)</h2>
+<p class="p">Пошук у ширину обходить граф шар за шаром. Тут помилки учнів зустрічаються частіше, ніж у сортуванні.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:1 1 380px;min-width:0;border:3px solid #C2410C;border-radius:12px;overflow:hidden">
+<div style="background:#C2410C;color:#fff;padding:8px 14px;font-weight:800;display:flex;justify-content:space-between"><span>Людина</span><span>є баг</span></div>
+<pre class="code">def bfs(graph, start):
+    queue = [start]
+    result = []
+    while queue:
+        node = queue.pop(0)
+        result.append(node)
+        for n in graph[node]:
+            queue.append(n)
+    return result</pre>
+</div>
+<div style="flex:1 1 380px;min-width:0;border:3px solid #1D4ED8;border-radius:12px;overflow:hidden">
+<div style="background:#1D4ED8;color:#fff;padding:8px 14px;font-weight:800;display:flex;justify-content:space-between"><span>LLM</span><span>O(V + E)</span></div>
+<pre class="code">from collections import deque
+
+def bfs(graph, start):
+    visited = set([start])
+    queue = deque([start])
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for nb in graph[node]:
+            if nb not in visited:
+                visited.add(nb)
+                queue.append(nb)
+    return order</pre>
+</div>
+</div>
+<p class="p" style="margin-top:14px"><b>Баг 1:</b> у версії учня немає множини відвіданих вершин. Якщо в графі є цикл, програма ходитиме по колу нескінченно.</p>
+<p class="p"><b>Баг 2 (неефективність):</b> <code>pop(0)</code> для списку зсуває всі елементи, тож це O(n) на кожну операцію. У ШІ використано <code>deque</code>, де <code>popleft()</code> працює за O(1).</p>
+</div>
+
+<div class="sec">
+<h2 class="h2">5. Чистота коду</h2>
+<div style="display:flex;flex-wrap:wrap;gap:16px">
+<div style="flex:1 1 380px;background:#fff;border-radius:12px;padding:18px;border-top:6px solid #C2410C"><div style="font-weight:800;font-size:18px;margin-bottom:8px">Людина</div><div style="font-size:15px;line-height:1.7">Короткі імена (a, n, x)<br>Мало коментарів<br>Іноді все в одній функції<br>Зате код свій і зрозумілий автору</div></div>
+<div style="flex:1 1 380px;background:#fff;border-radius:12px;padding:18px;border-top:6px solid #1D4ED8"><div style="font-weight:800;font-size:18px;margin-bottom:8px">LLM</div><div style="font-size:15px;line-height:1.7">Осмислені імена (visited, queue)<br>Розбиття на функції<br>Стандартні бібліотеки<br>Зате інколи зайва складність і «чужий» стиль</div></div>
+</div>
+</div>
+
+<div class="sec">
+<h2 class="h2">6. Де ШІ помиляється</h2>
+<p class="p">ШІ не є безпомилковим. Типові проблеми:</p>
+<ul style="margin:0 0 14px;padding-left:22px;font-size:17px;line-height:1.7">
+<li><b>Вигадані функції.</b> Може використати метод, якого не існує (так звані «галюцинації»).</li>
+<li><b>Тонкі помилки.</b> Код виглядає впевнено, але має помилку на одиницю (off-by-one) або не враховує порожній ввід.</li>
+<li><b>Неправильне розуміння задачі.</b> Якщо запит неточний, ШІ розв'яже не ту задачу.</li>
+<li><b>Відсутність пояснення.</b> Учень може скопіювати код, не розуміючи, як він працює.</li>
+</ul>
+</div>
+
+<div class="sec">
+<h2 class="h2">7. Як перевіряти код ШІ</h2>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div style="flex:1 1 200px;background:#fff;border:2px solid #14161A;border-radius:12px;padding:14px"><div style="font-weight:800;color:#C2410C">Крок 1</div><div style="font-size:15px;line-height:1.5">Прочитати код і зрозуміти кожен рядок</div></div>
+<div style="flex:1 1 200px;background:#fff;border:2px solid #14161A;border-radius:12px;padding:14px"><div style="font-weight:800;color:#C2410C">Крок 2</div><div style="font-size:15px;line-height:1.5">Запустити на малих прикладах і крайніх випадках</div></div>
+<div style="flex:1 1 200px;background:#fff;border:2px solid #14161A;border-radius:12px;padding:14px"><div style="font-weight:800;color:#C2410C">Крок 3</div><div style="font-size:15px;line-height:1.5">Оцінити складність за O-нотацією</div></div>
+<div style="flex:1 1 200px;background:#fff;border:2px solid #14161A;border-radius:12px;padding:14px"><div style="font-weight:800;color:#C2410C">Крок 4</div><div style="font-size:15px;line-height:1.5">Попросити ШІ пояснити рішення й перевірити пояснення</div></div>
+</div>
+</div>
+
+<div class="sec">
+<h2 class="h2">8. Підсумкове порівняння</h2>
+<div style="overflow-x:auto;border:2px solid #14161A;border-radius:10px;background:#fff">
+<div style="display:grid;grid-template-columns:1.2fr 1.5fr 1.5fr 0.9fr;min-width:620px">
+<div class="cell" style="background:#14161A;color:#F6F4EE;font-weight:800;border-top:0">Критерій</div><div class="cell" style="background:#C2410C;color:#fff;font-weight:800;border-top:0">Людина</div><div class="cell" style="background:#1D4ED8;color:#fff;font-weight:800;border-top:0">LLM</div><div class="cell" style="background:#14161A;color:#F6F4EE;font-weight:800;border-top:0">Краще</div>
+<div class="cell" style="font-weight:800">Складність (O)</div><div class="cell">Часто наївний підхід, O(n²)</div><div class="cell">Зазвичай ефективні алгоритми</div><div class="cell" style="font-weight:800;color:#1D4ED8">LLM</div>
+<div class="cell" style="font-weight:800">Чистота</div><div class="cell">Нерівний стиль</div><div class="cell">Зрозумілі імена, структура</div><div class="cell" style="font-weight:800;color:#1D4ED8">LLM</div>
+<div class="cell" style="font-weight:800">Баги</div><div class="cell">Забуває крайні випадки</div><div class="cell">Вигадки й тонкі помилки</div><div class="cell" style="font-weight:800">Нічия</div>
+<div class="cell" style="font-weight:800">Розуміння задачі</div><div class="cell">Знає вимоги й контекст</div><div class="cell">Залежить від запиту</div><div class="cell" style="font-weight:800;color:#C2410C">Людина</div>
+<div class="cell" style="font-weight:800">Навчальна користь</div><div class="cell">Учишся, пишучи сам</div><div class="cell">Готовий код без розуміння</div><div class="cell" style="font-weight:800;color:#C2410C">Людина</div>
+</div>
+</div>
+</div>
+
+<div style="margin-top:48px;background:#14161A;color:#F6F4EE;border-radius:14px;padding:26px 28px">
+<div style="font-size:22px;font-weight:800;color:#F2B58F;margin-bottom:8px">Висновок</div>
+<p style="margin:0;font-size:17px;line-height:1.6">Найкраще працює тандем. ШІ швидко пише охайну чернетку й часто обирає ефективніший алгоритм. Людина розуміє задачу, перевіряє крайні випадки, тестує й відповідає за результат. Ставтеся до ШІ як до помічника, а не як до замінника власного мислення.</p>
+</div>
+
+<p style="margin:20px 0 0;font-size:13px;line-height:1.5;color:#4A4D55">Порівняння якісне: воно описує типові тенденції на двох прикладах, а не результати вимірювань. Приклади коду написані мовою Python.</p>
+
+</div>
+</div>
+
+</body>
+</html>
